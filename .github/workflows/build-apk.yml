@@ -1,0 +1,88 @@
+name: Build BaccaLens Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies and build web app
+        run: |
+          npm ci || npm install
+          npm run build
+
+      - name: Install Capacitor CLI and Android runtime
+        run: |
+          npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+
+      - name: Configure Capacitor and generate Android project
+        run: |
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.baccalens.analyzer",
+            "appName": "BaccaLens",
+            "webDir": "dist",
+            "android": {
+              "allowMixedContent": false,
+              "captureInput": true,
+              "backgroundColor": "#0B0F14"
+            }
+          }
+          EOF
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Add overlay and background screen capture permissions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          text = manifest.read_text(encoding="utf-8")
+          perms = [
+              '<uses-permission android:name="android.permission.INTERNET" />',
+              '<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />',
+              '<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />',
+              '<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />',
+          ]
+          missing = [p for p in perms if p not in text]
+          if missing:
+              block = "\n    ".join(missing) + "\n"
+              text = text.replace("<application", f"    {block}\n    <application", 1)
+              manifest.write_text(text, encoding="utf-8")
+          PY
+
+      - name: Build Debug APK
+        working-directory: android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BaccaLens-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk

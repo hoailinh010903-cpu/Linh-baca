@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#0B0F14"/>
+  <rect x="28" y="28" width="456" height="456" rx="88" stroke="#1E293B" stroke-width="8"/>
+  <!-- 3x2 geometric roadmap rings symbolizing Baccarat Bead & Big Road lens -->
+  <circle cx="176" cy="186" r="52" stroke="#E11D48" stroke-width="26"/>
+  <circle cx="336" cy="186" r="52" stroke="#2563EB" stroke-width="26"/>
+  <circle cx="176" cy="326" r="52" fill="#2563EB"/>
+  <circle cx="336" cy="326" r="52" fill="#E11D48"/>
+  <circle cx="256" cy="256" r="24" fill="#059669" stroke="#0B0F14" stroke-width="10"/>
+</svg>

@@ -1,0 +1,6 @@
+{
+  "name": "BaccaLens - Theo dõi & Phân tích Baccarat",
+  "description": "Công cụ chạy ngầm theo dõi trực tiếp màn hình Baccarat, tự động đồng bộ soi cầu, dự đoán cửa xác suất cao nhất và hỗ trợ cửa sổ nổi PiP/APK Android.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
